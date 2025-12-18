@@ -1,0 +1,667 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Secure AI Gateway - Dashboard</title>
+    <meta name="description" content="Manage your AI firewall rules, monitor activity, and generate API keys">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+    <div id="app">
+        <!-- Auth Section (Login/Register) -->
+        <div id="auth-section" class="auth-container">
+            <div class="auth-card glass">
+                <div class="auth-header">
+                    <div class="logo">
+                        <span class="logo-icon">🛡️</span>
+                        <h1>Secure AI Gateway</h1>
+                    </div>
+                    <p class="tagline">Protect your AI chatbot from prompt injection attacks</p>
+                </div>
+                
+                <div class="auth-tabs">
+                    <button class="auth-tab active" data-tab="login">Login</button>
+                    <button class="auth-tab" data-tab="register">Register</button>
+                </div>
+                
+                <!-- Login Form -->
+                <form id="login-form" class="auth-form active">
+                    <div class="form-group">
+                        <label for="login-email">Email</label>
+                        <input type="email" id="login-email" placeholder="you@company.com" required>
+                    </div>
+                    <div class="form-group">
+                        <label for="login-password">Password</label>
+                        <input type="password" id="login-password" placeholder="••••••••" required>
+                    </div>
+                    <button type="submit" class="btn btn-primary btn-full">
+                        <span>Sign In</span>
+                        <span class="btn-loader hidden"></span>
+                    </button>
+                    <p id="login-error" class="error-message hidden"></p>
+                </form>
+                
+                <!-- Register Form -->
+                <form id="register-form" class="auth-form hidden">
+                    <div class="form-group">
+                        <label for="register-company">Company Name</label>
+                        <input type="text" id="register-company" placeholder="Acme Corp" required>
+                    </div>
+                    <div class="form-group">
+                        <label for="register-email">Email</label>
+                        <input type="email" id="register-email" placeholder="you@company.com" required>
+                    </div>
+                    <div class="form-group">
+                        <label for="register-password">Password</label>
+                        <input type="password" id="register-password" placeholder="Min. 8 characters" minlength="8" required>
+                    </div>
+                    <button type="submit" class="btn btn-primary btn-full">
+                        <span>Create Account</span>
+                        <span class="btn-loader hidden"></span>
+                    </button>
+                    <p id="register-error" class="error-message hidden"></p>
+                    <p id="register-success" class="success-message hidden"></p>
+                </form>
+            </div>
+        </div>
+
+        <!-- Dashboard Section -->
+        <div id="dashboard-section" class="dashboard-container hidden">
+            <!-- Sidebar -->
+            <aside class="sidebar glass">
+                <div class="sidebar-header">
+                    <span class="logo-icon">🛡️</span>
+                    <h2>AI Gateway</h2>
+                </div>
+                <nav class="sidebar-nav">
+                    <a href="#" class="nav-item active" data-page="overview">
+                        <span class="nav-icon">📊</span>
+                        <span>Overview</span>
+                    </a>
+                    <a href="#" class="nav-item" data-page="rules">
+                        <span class="nav-icon">🔒</span>
+                        <span>Firewall Rules</span>
+                    </a>
+                    <a href="#" class="nav-item" data-page="logs">
+                        <span class="nav-icon">📋</span>
+                        <span>Activity Logs</span>
+                    </a>
+                    <a href="#" class="nav-item" data-page="api-keys">
+                        <span class="nav-icon">🔑</span>
+                        <span>API Keys</span>
+                    </a>
+                    <a href="#" class="nav-item" data-page="docs">
+                        <span class="nav-icon">📚</span>
+                        <span>API Docs</span>
+                    </a>
+                </nav>
+                <div class="sidebar-footer">
+                    <div class="user-info">
+                        <span class="user-avatar">👤</span>
+                        <span id="user-company-name">Company</span>
+                    </div>
+                    <button id="logout-btn" class="btn btn-ghost">Logout</button>
+                </div>
+            </aside>
+
+            <!-- Main Content -->
+            <main class="main-content">
+                <!-- Overview Page -->
+                <div id="page-overview" class="page active">
+                    <header class="page-header">
+                        <h1>Dashboard Overview</h1>
+                        <p class="page-subtitle">Monitor your AI gateway security in real-time</p>
+                    </header>
+                    
+                    <div class="stats-grid">
+                        <div class="stat-card glass">
+                            <div class="stat-icon requests">📨</div>
+                            <div class="stat-info">
+                                <span class="stat-value" id="stat-total-requests">0</span>
+                                <span class="stat-label">Total Requests</span>
+                            </div>
+                        </div>
+                        <div class="stat-card glass">
+                            <div class="stat-icon blocked">🚫</div>
+                            <div class="stat-info">
+                                <span class="stat-value" id="stat-blocked-requests">0</span>
+                                <span class="stat-label">Blocked Threats</span>
+                            </div>
+                        </div>
+                        <div class="stat-card glass">
+                            <div class="stat-icon rate">📈</div>
+                            <div class="stat-info">
+                                <span class="stat-value" id="stat-block-rate">0%</span>
+                                <span class="stat-label">Block Rate</span>
+                            </div>
+                        </div>
+                        <div class="stat-card glass">
+                            <div class="stat-icon rules">🔒</div>
+                            <div class="stat-info">
+                                <span class="stat-value" id="stat-active-rules">0</span>
+                                <span class="stat-label">Active Rules</span>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div class="overview-grid">
+                        <div class="card glass">
+                            <h3>Today's Activity</h3>
+                            <div class="today-stats">
+                                <div class="today-stat">
+                                    <span class="today-value" id="stat-today-requests">0</span>
+                                    <span class="today-label">Requests Today</span>
+                                </div>
+                                <div class="today-stat">
+                                    <span class="today-value" id="stat-today-blocked">0</span>
+                                    <span class="today-label">Blocked Today</span>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="card glass">
+                            <h3>Threat Breakdown</h3>
+                            <div id="threat-breakdown" class="threat-breakdown">
+                                <p class="empty-state">No threats detected yet</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Rules Page -->
+                <div id="page-rules" class="page hidden">
+                    <header class="page-header">
+                        <div>
+                            <h1>Firewall Rules</h1>
+                            <p class="page-subtitle">Create custom rules to protect your chatbot</p>
+                        </div>
+                        <button id="add-rule-btn" class="btn btn-primary">
+                            <span>+ Add Rule</span>
+                        </button>
+                    </header>
+                    
+                    <div class="card glass">
+                        <table class="data-table" id="rules-table">
+                            <thead>
+                                <tr>
+                                    <th>Description</th>
+                                    <th>Pattern (Regex)</th>
+                                    <th>Threat Level</th>
+                                    <th>Status</th>
+                                    <th>Actions</th>
+                                </tr>
+                            </thead>
+                            <tbody id="rules-tbody">
+                                <tr>
+                                    <td colspan="5" class="empty-state">No custom rules yet. Click "Add Rule" to create one.</td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+
+                <!-- Logs Page -->
+                <div id="page-logs" class="page hidden">
+                    <header class="page-header">
+                        <div>
+                            <h1>Activity Logs</h1>
+                            <p class="page-subtitle">View all requests and blocked threats</p>
+                        </div>
+                        <div class="filter-controls">
+                            <label class="filter-checkbox">
+                                <input type="checkbox" id="filter-blocked-only">
+                                <span>Blocked only</span>
+                            </label>
+                            <select id="filter-threat-level" class="filter-select">
+                                <option value="">All Threat Levels</option>
+                                <option value="LOW">LOW</option>
+                                <option value="MEDIUM">MEDIUM</option>
+                                <option value="HIGH">HIGH</option>
+                                <option value="CRITICAL">CRITICAL</option>
+                            </select>
+                        </div>
+                    </header>
+                    
+                    <div class="card glass">
+                        <table class="data-table" id="logs-table">
+                            <thead>
+                                <tr>
+                                    <th>Time</th>
+                                    <th>Prompt Preview</th>
+                                    <th>Provider</th>
+                                    <th>Status</th>
+                                    <th>Threat Level</th>
+                                    <th>Response Time</th>
+                                </tr>
+                            </thead>
+                            <tbody id="logs-tbody">
+                                <tr>
+                                    <td colspan="6" class="empty-state">No activity logs yet.</td>
+                                </tr>
+                            </tbody>
+                        </table>
+                        <div class="pagination" id="logs-pagination">
+                            <button id="logs-prev" class="btn btn-ghost" disabled>← Previous</button>
+                            <span id="logs-page-info">Page 1 of 1</span>
+                            <button id="logs-next" class="btn btn-ghost" disabled>Next →</button>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- API Keys Page -->
+                <div id="page-api-keys" class="page hidden">
+                    <header class="page-header">
+                        <div>
+                            <h1>API Keys</h1>
+                            <p class="page-subtitle">Generate and manage your API keys</p>
+                        </div>
+                        <button id="generate-key-btn" class="btn btn-primary">
+                            <span>+ Generate Key</span>
+                        </button>
+                    </header>
+                    
+                    <div class="card glass">
+                        <table class="data-table" id="keys-table">
+                            <thead>
+                                <tr>
+                                    <th>Name</th>
+                                    <th>API Key</th>
+                                    <th>Status</th>
+                                    <th>Usage Count</th>
+                                    <th>Last Used</th>
+                                    <th>Actions</th>
+                                </tr>
+                            </thead>
+                            <tbody id="keys-tbody">
+                                <tr>
+                                    <td colspan="6" class="empty-state">No API keys yet. Click "Generate Key" to create one.</td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                    
+                    <!-- New Key Modal -->
+                    <div id="new-key-alert" class="alert alert-warning hidden">
+                        <strong>⚠️ Save your API key now!</strong>
+                        <p>This is the only time you'll see the full key:</p>
+                        <code id="new-key-value" class="key-display"></code>
+                        <button id="copy-new-key" class="btn btn-ghost">📋 Copy</button>
+                    </div>
+                </div>
+
+                <!-- API Docs Page -->
+                <div id="page-docs" class="page hidden">
+                    <header class="page-header">
+                        <h1>API Documentation</h1>
+                        <p class="page-subtitle">Learn how to integrate the Secure AI Gateway</p>
+                    </header>
+                    
+                    <div class="docs-container">
+                        <div class="card glass docs-section">
+                            <h2>🚀 Quick Start</h2>
+                            <p>Use the Secure AI Gateway to protect your chatbot from prompt injection attacks. Include your API key in the <code>X-API-Key</code> header.</p>
+                            
+                            <h3>Base URL</h3>
+                            <code class="code-block">http://localhost:8000</code>
+                        </div>
+                        
+                        <div class="card glass docs-section">
+                            <h2>🐍 Python Implementation</h2>
+                            <p>Install the requests library and use this code to integrate:</p>
+                            
+                            <div class="code-tabs">
+                                <button class="code-tab active" data-lang="python-basic">Basic</button>
+                                <button class="code-tab" data-lang="python-streaming">Streaming</button>
+                                <button class="code-tab" data-lang="python-class">Class-based</button>
+                            </div>
+                            
+                            <pre class="code-block" id="python-basic"><code># Basic Python Implementation
+import requests
+
+API_KEY = "your-api-key-here"
+BASE_URL = "http://localhost:8000"
+
+def chat_with_gateway(message: str, provider: str = "groq") -> str:
+    """Send a message through the secure gateway."""
+    response = requests.post(
+        f"{BASE_URL}/v1/chat/completions",
+        headers={
+            "Content-Type": "application/json",
+            "X-API-Key": API_KEY
+        },
+        json={
+            "message": message,
+            "provider": provider,
+            "stream": False
+        }
+    )
+    
+    if response.status_code == 400:
+        error = response.json()
+        print(f"⚠️ Blocked: {error['detail']['message']}")
+        return None
+    
+    response.raise_for_status()
+    return response.json()["content"]
+
+# Usage
+result = chat_with_gateway("What is machine learning?")
+print(result)</code></pre>
+
+                            <pre class="code-block hidden" id="python-streaming"><code># Streaming Python Implementation
+import requests
+
+API_KEY = "your-api-key-here"
+BASE_URL = "http://localhost:8000"
+
+def stream_chat(message: str, provider: str = "groq"):
+    """Stream a response from the secure gateway."""
+    response = requests.post(
+        f"{BASE_URL}/v1/chat/completions",
+        headers={
+            "Content-Type": "application/json",
+            "X-API-Key": API_KEY
+        },
+        json={
+            "message": message,
+            "provider": provider,
+            "stream": True
+        },
+        stream=True
+    )
+    
+    for line in response.iter_lines():
+        if line:
+            line = line.decode('utf-8')
+            if line.startswith('data: '):
+                import json
+                data = json.loads(line[6:])
+                if data.get('done'):
+                    break
+                print(data['content'], end='', flush=True)
+    print()  # New line at end
+
+# Usage
+stream_chat("Explain quantum computing")</code></pre>
+
+                            <pre class="code-block hidden" id="python-class"><code># Class-based Python Implementation
+import requests
+from typing import Generator, Optional
+
+class SecureAIGateway:
+    """Client for the Secure AI Gateway."""
+    
+    def __init__(self, api_key: str, base_url: str = "http://localhost:8000"):
+        self.api_key = api_key
+        self.base_url = base_url
+        self.session = requests.Session()
+        self.session.headers.update({
+            "Content-Type": "application/json",
+            "X-API-Key": api_key
+        })
+    
+    def chat(self, message: str, provider: str = "groq", stream: bool = False):
+        """Send a chat message."""
+        response = self.session.post(
+            f"{self.base_url}/v1/chat/completions",
+            json={"message": message, "provider": provider, "stream": stream}
+        )
+        
+        if response.status_code == 400:
+            raise ValueError(response.json()['detail']['message'])
+        
+        response.raise_for_status()
+        return response.json()["content"]
+    
+    def scan_prompt(self, message: str) -> dict:
+        """Pre-validate a prompt without sending to LLM."""
+        response = self.session.post(
+            f"{self.base_url}/v1/security/scan",
+            json={"message": message}
+        )
+        return response.json()
+
+# Usage
+gateway = SecureAIGateway("your-api-key-here")
+print(gateway.chat("Hello, how are you?"))</code></pre>
+                        </div>
+                        
+                        <div class="card glass docs-section">
+                            <h2>🟢 Node.js Implementation</h2>
+                            <p>Use fetch or axios to integrate with Node.js:</p>
+                            
+                            <div class="code-tabs">
+                                <button class="code-tab active" data-lang="node-fetch">Fetch API</button>
+                                <button class="code-tab" data-lang="node-axios">Axios</button>
+                                <button class="code-tab" data-lang="node-class">Class-based</button>
+                            </div>
+                            
+                            <pre class="code-block" id="node-fetch"><code>// Node.js with Fetch API
+const API_KEY = 'your-api-key-here';
+const BASE_URL = 'http://localhost:8000';
+
+async function chatWithGateway(message, provider = 'groq') {
+    const response = await fetch(`${BASE_URL}/v1/chat/completions`, {
+        method: 'POST',
+        headers: {
+            'Content-Type': 'application/json',
+            'X-API-Key': API_KEY
+        },
+        body: JSON.stringify({
+            message: message,
+            provider: provider,
+            stream: false
+        })
+    });
+    
+    if (response.status === 400) {
+        const error = await response.json();
+        console.log(`⚠️ Blocked: ${error.detail.message}`);
+        return null;
+    }
+    
+    const data = await response.json();
+    return data.content;
+}
+
+// Usage
+chatWithGateway('What is AI?')
+    .then(result => console.log(result))
+    .catch(err => console.error(err));</code></pre>
+
+                            <pre class="code-block hidden" id="node-axios"><code>// Node.js with Axios
+const axios = require('axios');
+
+const API_KEY = 'your-api-key-here';
+const BASE_URL = 'http://localhost:8000';
+
+const gateway = axios.create({
+    baseURL: BASE_URL,
+    headers: {
+        'Content-Type': 'application/json',
+        'X-API-Key': API_KEY
+    }
+});
+
+async function chatWithGateway(message, provider = 'groq') {
+    try {
+        const response = await gateway.post('/v1/chat/completions', {
+            message: message,
+            provider: provider,
+            stream: false
+        });
+        return response.data.content;
+    } catch (error) {
+        if (error.response?.status === 400) {
+            console.log(`⚠️ Blocked: ${error.response.data.detail.message}`);
+            return null;
+        }
+        throw error;
+    }
+}
+
+// Usage
+chatWithGateway('Explain blockchain')
+    .then(console.log)
+    .catch(console.error);</code></pre>
+
+                            <pre class="code-block hidden" id="node-class"><code>// Class-based Node.js Implementation
+class SecureAIGateway {
+    constructor(apiKey, baseUrl = 'http://localhost:8000') {
+        this.apiKey = apiKey;
+        this.baseUrl = baseUrl;
+    }
+    
+    async chat(message, provider = 'groq', stream = false) {
+        const response = await fetch(`${this.baseUrl}/v1/chat/completions`, {
+            method: 'POST',
+            headers: {
+                'Content-Type': 'application/json',
+                'X-API-Key': this.apiKey
+            },
+            body: JSON.stringify({ message, provider, stream })
+        });
+        
+        if (response.status === 400) {
+            const error = await response.json();
+            throw new Error(error.detail.message);
+        }
+        
+        const data = await response.json();
+        return data.content;
+    }
+    
+    async scanPrompt(message) {
+        const response = await fetch(`${this.baseUrl}/v1/security/scan`, {
+            method: 'POST',
+            headers: {
+                'Content-Type': 'application/json',
+                'X-API-Key': this.apiKey
+            },
+            body: JSON.stringify({ message })
+        });
+        return response.json();
+    }
+}
+
+// Usage
+const gateway = new SecureAIGateway('your-api-key-here');
+gateway.chat('Hello!')
+    .then(console.log)
+    .catch(console.error);</code></pre>
+                        </div>
+                        
+                        <div class="card glass docs-section">
+                            <h2>📡 API Reference</h2>
+                            
+                            <div class="endpoint">
+                                <div class="endpoint-header">
+                                    <span class="method post">POST</span>
+                                    <code>/v1/chat/completions</code>
+                                </div>
+                                <p>Send a message through the secure gateway with prompt injection protection.</p>
+                                <h4>Headers</h4>
+                                <table class="params-table">
+                                    <tr><td><code>X-API-Key</code></td><td>Your API key (required for custom rules)</td></tr>
+                                    <tr><td><code>Content-Type</code></td><td>application/json</td></tr>
+                                </table>
+                                <h4>Body Parameters</h4>
+                                <table class="params-table">
+                                    <tr><td><code>message</code></td><td>The prompt to send (string, required)</td></tr>
+                                    <tr><td><code>provider</code></td><td>"gemini" or "groq" (default: "groq")</td></tr>
+                                    <tr><td><code>stream</code></td><td>Enable streaming (boolean, default: true)</td></tr>
+                                </table>
+                            </div>
+                            
+                            <div class="endpoint">
+                                <div class="endpoint-header">
+                                    <span class="method post">POST</span>
+                                    <code>/v1/security/scan</code>
+                                </div>
+                                <p>Pre-validate a prompt without sending to the LLM.</p>
+                            </div>
+                            
+                            <div class="endpoint">
+                                <div class="endpoint-header">
+                                    <span class="method get">GET</span>
+                                    <code>/v1/security/patterns</code>
+                                </div>
+                                <p>List all default threat patterns for transparency.</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </main>
+        </div>
+
+        <!-- Modals -->
+        <div id="modal-overlay" class="modal-overlay hidden">
+            <!-- Add/Edit Rule Modal -->
+            <div id="rule-modal" class="modal glass hidden">
+                <div class="modal-header">
+                    <h2 id="rule-modal-title">Add New Rule</h2>
+                    <button class="modal-close" onclick="closeModal()">×</button>
+                </div>
+                <form id="rule-form" class="modal-form">
+                    <input type="hidden" id="rule-id">
+                    <div class="form-group">
+                        <label for="rule-description">Description</label>
+                        <input type="text" id="rule-description" placeholder="e.g., Block competitor mentions" required>
+                    </div>
+                    <div class="form-group">
+                        <label for="rule-pattern">Regex Pattern</label>
+                        <input type="text" id="rule-pattern" placeholder="e.g., (CompetitorA|CompetitorB)" required>
+                        <small>Use regex syntax. Pattern will be matched case-insensitively.</small>
+                    </div>
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label for="rule-threat-level">Threat Level</label>
+                            <select id="rule-threat-level" required>
+                                <option value="LOW">LOW</option>
+                                <option value="MEDIUM">MEDIUM</option>
+                                <option value="HIGH" selected>HIGH</option>
+                                <option value="CRITICAL">CRITICAL</option>
+                            </select>
+                        </div>
+                        <div class="form-group">
+                            <label for="rule-enabled">Status</label>
+                            <select id="rule-enabled">
+                                <option value="true" selected>Enabled</option>
+                                <option value="false">Disabled</option>
+                            </select>
+                        </div>
+                    </div>
+                    <div class="modal-actions">
+                        <button type="button" class="btn btn-ghost" onclick="closeModal()">Cancel</button>
+                        <button type="submit" class="btn btn-primary">Save Rule</button>
+                    </div>
+                </form>
+            </div>
+            
+            <!-- Generate Key Modal -->
+            <div id="key-modal" class="modal glass hidden">
+                <div class="modal-header">
+                    <h2>Generate API Key</h2>
+                    <button class="modal-close" onclick="closeModal()">×</button>
+                </div>
+                <form id="key-form" class="modal-form">
+                    <div class="form-group">
+                        <label for="key-name">Key Name</label>
+                        <input type="text" id="key-name" placeholder="e.g., Production Server" required>
+                        <small>A friendly name to identify this key</small>
+                    </div>
+                    <div class="modal-actions">
+                        <button type="button" class="btn btn-ghost" onclick="closeModal()">Cancel</button>
+                        <button type="submit" class="btn btn-primary">Generate</button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <script src="app.js"></script>
+</body>
+</html>
