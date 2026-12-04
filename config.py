@@ -14,6 +14,12 @@ class Settings(BaseSettings):
     # API Keys
     gemini_api_key: str
     groq_api_key: str
+
+    # Signs login tokens. Required: the app refuses to start without it.
+    jwt_secret: str
+
+    # Browser origins allowed to call the API (JSON list in .env)
+    cors_origins: list[str] = ["http://localhost:8000", "http://127.0.0.1:8000"]
     
     # Application Settings
     app_name: str = "Secure AI Gateway"

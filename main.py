@@ -35,7 +35,7 @@ app = FastAPI(
 # CORS middleware for cross-origin requests
 app.add_middleware(
     CORSMiddleware,
-    allow_origins=["*"],  # Configure appropriately for production
+    allow_origins=settings.cors_origins,
     allow_credentials=True,
     allow_methods=["*"],
     allow_headers=["*"],
@@ -173,14 +173,18 @@ async def chat_completions(
     block_reason = None
     threat_level = None
     
-    # Step 0: Validate API Key (optional - for custom rules and logging)
-    if x_api_key:
-        user = await get_user_from_api_key(x_api_key, db)
-        if not user:
-            raise HTTPException(
-                status_code=status.HTTP_401_UNAUTHORIZED,
-                detail="Invalid API key"
-            )
+    # Step 0: Validate API Key (required, so nobody can spend the LLM keys anonymously)
+    if not x_api_key:
+        raise HTTPException(
+            status_code=status.HTTP_401_UNAUTHORIZED,
+            detail="Missing X-API-Key header"
+        )
+    user = await get_user_from_api_key(x_api_key, db)
+    if not user:
+        raise HTTPException(
+            status_code=status.HTTP_401_UNAUTHORIZED,
+            detail="Invalid API key"
+        )
     
     # Step 1: Security Scan
     try:

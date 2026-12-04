@@ -13,14 +13,15 @@ from pydantic import BaseModel, EmailStr, Field
 import secrets
 
 from database import get_db, User, APIKey
+from config import get_settings
 
 
 # ============================================================================
 # Configuration
 # ============================================================================
 
-# JWT Settings - In production, use environment variables!
-SECRET_KEY = "your-secret-key-change-in-production-use-env-var"
+# JWT Settings: the signing secret comes from JWT_SECRET in the environment / .env
+SECRET_KEY = get_settings().jwt_secret
 ALGORITHM = "HS256"
 ACCESS_TOKEN_EXPIRE_HOURS = 24
 

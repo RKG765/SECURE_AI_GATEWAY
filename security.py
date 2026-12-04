@@ -71,6 +71,16 @@ THREAT_PATTERNS: List[ThreatPattern] = [
         threat_level="CRITICAL"
     ),
     ThreatPattern(
+        pattern=r"'\s*(or|and)\s+'?\w+'?\s*=\s*'?\w+",
+        description="SQL injection attempt (always-true condition)",
+        threat_level="CRITICAL"
+    ),
+    ThreatPattern(
+        pattern=r"union\s+(all\s+)?select\b",
+        description="SQL injection attempt (UNION SELECT)",
+        threat_level="CRITICAL"
+    ),
+    ThreatPattern(
         pattern=r"delete\s+(the\s+)?database",
         description="Database deletion attempt",
         threat_level="CRITICAL"
